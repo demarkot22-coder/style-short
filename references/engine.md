@@ -167,10 +167,10 @@ the characters are yours.
 
 ```
 node scripts/stills.mjs 0 75 150 --id <Id> [--quality 1] [--nocaps]   # chosen frames as PNGs: the quickest look
-python scripts/sheet.py out/stills out/sheet.jpg                         # a contact sheet of them
+$PY -I scripts/sheet.py out/stills out/sheet.jpg                         # a contact sheet of them
 node scripts/render.mjs --id <Id> --name draft1 --from 0 --to 300       # a range, for a quick look at motion
 node scripts/render.mjs --id <Id> --name full1                          # the whole film, full size, motion blur
-python scripts/mix.py --film <name> out/<name>/full1.mp4 out/<name>/full1_mix.mp4
+$PY -I scripts/mix.py --film <name> out/<name>/full1.mp4 out/<name>/full1_mix.mp4
 npx remotion studio                                                      # scrub it live (slow on big scenes)
 ```
 

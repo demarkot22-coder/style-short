@@ -44,7 +44,7 @@ their channel, and YouTube doesn't pay for videos that look mass-produced from o
   measuring, of their videos and of yours).
 - Node 18 or newer and ffmpeg (with ffprobe) on your PATH, Python 3.10+ (reverse-video's venv has everything the
   scripts need: faster-whisper, numpy, Pillow).
-- A GPU. Every frame is WebGL; on Windows the kit renders through ANGLE.
+- A GPU. Every frame is WebGL (the kit hasn't been tried without one); on Windows it renders through ANGLE.
 - Optional: an [ElevenLabs](https://elevenlabs.io) API key as `ELEVENLABS_API_KEY` in your environment or a `.env`
   file in the project folder, for a generated voice, music and effects. Costs: up to one credit per character of
   narration (ElevenLabs' list price; our test paid 283 for 644 characters), about 1,000 for a minute of music, and
@@ -58,11 +58,14 @@ In the Claude Code app, paste this (it installs reverse-video too, which this sk
 
 > Install these two skills and set them up from their READMEs: https://github.com/kelano86/reverse-video and https://github.com/kelano86/style-short
 
-Or install it yourself:
+Or install it yourself: set up [reverse-video](https://github.com/kelano86/reverse-video) from its README first
+(this skill stops without it), then:
 
 ```bash
 git clone https://github.com/kelano86/style-short ~/.claude/skills/style-short
 ```
+
+If Claude installs any programs for you (Git, Node, ffmpeg, uv), restart Claude Code afterwards so it finds them.
 
 Then, in Claude Code, in a new empty folder:
 
@@ -72,7 +75,8 @@ Claude follows `SKILL.md`: it copies the kit into the folder, installs it, check
 tears down the three videos and shows you the script before it builds anything.
 
 To see the worked example first: copy `kit/` somewhere, `npm install`, then `npx remotion studio` and open `Mill`.
-The first render downloads Remotion's headless browser (about 130 MB), once.
+The first render downloads Remotion's headless browser (about 130 MB), once. If npm reports vulnerabilities and
+suggests `npm audit fix --force`, don't run it: it moves Remotion off the version the kit is pinned to.
 
 ## What's in it
 

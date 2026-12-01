@@ -16,7 +16,7 @@ session), it counts too: report it as an upper bound, and say so.
 script in a quiet room on any decent mic, one take or several joined, then:
 
 ```
-python scripts/words.py --film <name> path/to/take.wav
+$PY -I scripts/words.py --film <name> path/to/take.wav
 ```
 
 It converts the take to `public/<name>/voice.wav` and times every word with faster-whisper on the CPU, matched to
@@ -29,7 +29,7 @@ It converts the take to `public/<name>/voice.wav` and times every word with fast
  "settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": true, "speed": 1.18}}
 ```
 
-then `python scripts/voice.py --film <name>`. Quote the user "up to one credit a character": that's ElevenLabs'
+then `$PY -I scripts/voice.py --film <name>`. Quote the user "up to one credit a character": that's ElevenLabs'
 list price for its v2 voices (Flash and Turbo cost half), and some plans pay less (in the cold test, 644 characters
 on eleven_multilingual_v2 cost 283). The script reports the exact cost after. Cached: a re-run with the same text
 and settings is free.
@@ -67,7 +67,7 @@ user.
 
 One steady instrumental from the first frame to the last, under the voice the whole time.
 
-- `python scripts/music.py --film <name> "<prompt>"`: ElevenLabs Music, about 1,000 credits for a minute in the
+- `$PY -I scripts/music.py --film <name> "<prompt>"`: ElevenLabs Music, about 1,000 credits for a minute in the
   worked example and about 550 for 40 s in the cold test. It asks for the film's length plus 10 s, because a cue
   doesn't hold to its last second even when told to: the cold test's 40 s cue faded in over 2 s and went silent
   at 33 s. It then prints the level of every second, the steady part, and a `music_start` for sound.json that skips
@@ -76,7 +76,7 @@ One steady instrumental from the first frame to the last, under the voice the wh
   and instruments in its own words, a tempo and key, and "steady from the first second to the last, no intro, no
   drops, no ending, instrumental".
 - Or any instrumental you have the rights to (your own, or CC0 from Openverse or Freesound), as
-  `public/<name>/music.mp3`, then `python scripts/music.py --film <name> --check` (free) for the same read-out.
+  `public/<name>/music.mp3`, then `$PY -I scripts/music.py --film <name> --check` (free) for the same read-out.
 - Check the bed alone with reverse-video's `listen.py` before mixing: if it reads "playful" where theirs reads
   "tense", the prompt is wrong, not the mix.
 
@@ -85,7 +85,7 @@ One steady instrumental from the first frame to the last, under the voice the wh
 As many as theirs, and no more: count them in the teardown (listen.py's "Added effects" line), and put them where
 theirs go. The count varies a lot from channel to channel, so never carry one over from another film.
 
-- `python scripts/sfx.py --film <name> <sound name> "<what it sounds like>" [<name 2> "<desc 2>" ...] [--secs 1.5]`:
+- `$PY -I scripts/sfx.py --film <name> <sound name> "<what it sounds like>" [<name 2> "<desc 2>" ...] [--secs 1.5]`:
   ElevenLabs sound generation, priced by length (about 15 to 20 credits for a 1 to 2 s effect in the cold test).
   Make one, report the credits, then the rest in one run. Give one its own length with `name:secs`
   (`whoosh:1 crowd:1.5`); `--secs` sets the rest.
@@ -100,7 +100,7 @@ the words move.
 ## The mix
 
 ```
-python scripts/mix.py --film <name> out/<name>/full1.mp4 out/<name>/full1_mix.mp4
+$PY -I scripts/mix.py --film <name> out/<name>/full1.mp4 out/<name>/full1_mix.mp4
 ```
 
 The voice, the bed `bed_under` LU under it (never ducked), the effects, mastered by measurement to `lufs` (default
@@ -115,7 +115,7 @@ under the voice on its own meter, and the two don't agree, by an amount that dep
 20 to 22, mix, run reverse-video's `measure.py --stems on` on the mix, read the bed-under-voice figure, and move
 `bed_under` until it sits inside their range. In the worked example `bed_under` 17.7 measured -20.0 dB, inside the
 reference's -17.5 to -21.1; on the cold test's music the same 17.7 measured -13.1. The first mixes in the worked
-example, set by LUFS alone, measured -30 dB and nobody noticed for 131 rounds. `BED_UNDER=19 python scripts/mix.py
+example, set by LUFS alone, measured -30 dB and nobody noticed for 131 rounds. `BED_UNDER=19 $PY -I scripts/mix.py
 ...` tries a level without editing the file. Lowering the bed also lowers listen.py's "music heard" share (the cold
 test's bed at -19.4 dB was "heard" 47% of the time, against their 72 to 96%): trade the two, don't chase one.
 

@@ -28,12 +28,14 @@ characters, logos, lines) goes into the film.
   faster-whisper, numpy, opencv and Pillow).
 - **One Python for everything.** On Windows, `python` usually finds the system interpreter, not the venv. Set it
   once and use it for every script in this skill and in reverse-video:
-  `PY=~/.venvs/reverse-video/Scripts/python.exe` (Windows) or `PY=~/.venvs/reverse-video/bin/python`, run as
-  `$PY -I scripts/<name>.py`. Where the steps below say `python`, use `$PY -I`.
+  reverse-video's own venv, in the folder it's installed in:
+  `PY=~/.claude/skills/reverse-video/.venv/Scripts/python.exe` (Windows) or
+  `PY=~/.claude/skills/reverse-video/.venv/bin/python` (Mac and Linux), or the same under the project's
+  `.claude/skills/reverse-video`. Run it as `$PY -I scripts/<name>.py`. Every `$PY` in this skill and its references means this one.
 - **ElevenLabs** (optional): the user's own key in `ELEVENLABS_API_KEY` or a `.env` in the project folder, for a
   generated voice, music and effects. Without it: the user records the narration (recommended) and brings music
   and effects they have the rights to.
-- A GPU helps a lot: every render is WebGL. On Windows the kit renders through ANGLE (the GPU); see
+- A GPU: every render is WebGL, and the kit hasn't been tried without one. On Windows the kit renders through ANGLE (the GPU); see
   `references/engine.md` if renders are slow or black.
 
 ## Costs: say them, then wait for a yes
@@ -58,16 +60,19 @@ first render will be rough.
 ### 1. Set up the project
 
 Make a new folder for this video (never inside the skill), copy `kit/` into it **without** any `node_modules`,
-`out` or `work` folder in it, and install the project's own packages:
+`out` or `work` folder in it, and install the project's own packages (`<skill>` is this skill's folder, `<project>` the new one, which may
+already exist and be empty):
 
 ```
-$PY -I -c "import shutil,sys; shutil.copytree(sys.argv[1], sys.argv[2], ignore=shutil.ignore_patterns('node_modules','out','work','__pycache__'))" <skill>/kit <project>
+$PY -I -c "import shutil,sys; shutil.copytree(sys.argv[1], sys.argv[2], dirs_exist_ok=True, ignore=shutil.ignore_patterns('node_modules','out','work','__pycache__'))" <skill>/kit <project>
 cd <project> && npm install
+npm run typecheck                            # the kit compiles
 node scripts/stills.mjs 450 --id Mill       # the worked example renders: the setup works
 ```
 
 Never copy the skill's own `node_modules` across (a plain `cp -r` does): a clean-up of the project could then
-delete the skill's packages. The first still downloads Remotion's headless browser (about 130 MB), once.
+delete the skill's packages. The first still downloads Remotion's headless browser (about 130 MB), once. If npm reports vulnerabilities and
+suggests `npm audit fix --force`, don't run it: it moves Remotion off the version the kit is pinned to.
 
 Look at `out/stills/f0450.png`. If it's black or the render times out, fix the GL setup before going on
 (`references/engine.md`, "Rendering").
@@ -83,7 +88,7 @@ is the style, a trait in one is that video's topic.
 Then write `<project>/STYLE.md`, the targets the loop measures against, each tagged measured or seen:
 - **Story shape:** the beat map, the hook (what's on screen and said in the first second), the turn, the
   ending. How long, how many words a minute, how much of the time the narrator talks.
-- **Picture:** brightness, blacks, saturation, palette, detail (`python scripts/detail.py <video>`: the share of
+- **Picture:** brightness, blacks, saturation, palette, detail (`$PY -I scripts/detail.py <video>`: the share of
   edge pixels above the captions, theirs and ours the same way), light frames.
 - **Edit:** cuts a minute, shot lengths, dissolves (length in frames), snap zooms, how the camera moves
   (handheld share, push-ins, flights), what every establishing shot contains.
@@ -126,11 +131,11 @@ building**. Save it to
 ### 5. The voice
 
 - **The user's own recording (recommended):** a human voice is the touch AI channels don't have. They record
-  the script (any decent mic, a quiet room), drop the file in, and `python scripts/words.py --film <name> <file>`
+  the script (any decent mic, a quiet room), drop the file in, and `$PY -I scripts/words.py --film <name> <file>`
   times every word locally for free.
 - **ElevenLabs:** pick a voice that suits their narrator (ask the user, or suggest two), write
   `src/films/<name>/voice.json` with a `speed` that puts the script at their words a minute *while talking*
-  (`references/sound.md`), say the cost, then `python scripts/voice.py --film <name>`. Measure the take before
+  (`references/sound.md`), say the cost, then `$PY -I scripts/voice.py --film <name>`. Measure the take before
   building on it: a take that's too fast needs a re-take, which costs credits again.
 - Measure the take's pauses too, not only its pace: an ElevenLabs take stops after nearly every comma, and slowing
   it with `speed` makes those stops longer. If their narrator never pauses and ours does, `scripts/tighten.py
@@ -151,12 +156,12 @@ words (`W`, `at()`, word times in `sound.json`), never as raw seconds, so a re-t
 
 - the captions: set `captions` in the film's `index.ts` from the teardown (words a caption, position, lead, font,
   size; `src/Captions.tsx` has the options and the cold test's three-word setting);
-- music: `python scripts/music.py --film <name> "<the user's mood and genre from PILES.md>"` (cost first), or a bed the user
+- music: `$PY -I scripts/music.py --film <name> "<the user's mood and genre from PILES.md>"` (cost first), or a bed the user
   has the rights to, as `public/<name>/music.mp3` (then `--check` it); set `music_start` if it suggests one;
 - effects, as many as theirs and where theirs go (`scripts/sfx.py`, cost first, or CC0 files), listed in
   `sound.json`; start `bed_under` at 20 to 22;
 - render at full size, mix, and keep it as version 1:
-  `node scripts/render.mjs --id <Id> --name v1 && python scripts/mix.py --film <name> out/<name>/v1.mp4 out/<name>/v1_mix.mp4`.
+  `node scripts/render.mjs --id <Id> --name v1 && $PY -I scripts/mix.py --film <name> out/<name>/v1.mp4 out/<name>/v1_mix.mp4`.
 
 Show the user version 1 next to one of their videos and say plainly where the gaps are. It will be rough.
 

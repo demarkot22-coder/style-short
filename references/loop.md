@@ -13,12 +13,15 @@ the most time.
    (`render.mjs --from --to`), and a full-size, full-quality render with sound every few rounds, so the numbers
    come from the real thing.
 2. **Measure ours exactly as theirs was measured**: reverse-video's `measure.py` and `listen.py` on our mix, with
-   the same flags and the same stems, in a new work folder for every render (`teardown/work/ours_full7`). An older
+   the same flags and the same stems, in a new work folder for every render (`teardown/work/ours_full7`):
+   its `fetch.py` copies the mix in (as for any local file), then `measure.py` and `listen.py` run on that folder.
+   Always measure the mix: a render straight from `render.mjs` is silent, and its sound rows come back empty
+   without a warning. An older
    reverse-video reuses a folder that already holds a video and returns the last render's numbers without a word;
    a newer one notices the file changed and moves the old folder aside. Compare against the numbers in `STYLE.md`, video by video, not one average:
    their range is the target, and a value inside it is done.
 3. **Look**: our frames beside theirs at the same beat, full size, for the keep pile (`PILES.md`); for the yours
-   pile, beside the user's own pictures and choices instead (`python scripts/side.py ours.png theirs.png
+   pile, beside the user's own pictures and choices instead (`$PY -I scripts/side.py ours.png theirs.png
    out.jpg`, `--crop` to zoom in on a texture, an outline or a face). Look at the whole film's contact sheet and the
    first 5 seconds frame by frame too. Most of the big gaps in the worked example were found by eye, not by a number:
    a hook that opened on a wide, sacks that read as eggs, a character standing in front of a black wall.
@@ -100,9 +103,9 @@ cold test, on the same picture with only the music bed changed:
 - **Cuts a minute counts more than your cuts.** reverse-video's detector also calls a cut on a camera move under
   about 0.7 s, on the light switching in one frame inside a move, on someone vanishing in front of the lens, and on
   a camera that swings 100 degrees or more. A join that looks smooth on stills a few frames apart can still count:
-  check it with `python scripts/cutspots.py <work folder> <time>` (the detector's score frame by frame) on the
+  check it with `$PY -I scripts/cutspots.py <work folder> <time>` (the detector's score frame by frame) on the
   measured render. `join()` in the starter's film.ts avoids all four.
-- **Detail** (how busy the sets are): `python scripts/detail.py <video>` on theirs and ours, at full size. Use the
+- **Detail** (how busy the sets are): `$PY -I scripts/detail.py <video>` on theirs and ours, at full size. Use the
   edge-pixel share; the Laplacian compares the encoder and the engine more than the set (YouTube frames about 1,000,
   our renders about 50 to 70).
 - A value inside their range is done. Don't spend rounds on a noisy row's last few points.
