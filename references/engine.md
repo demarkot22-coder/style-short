@@ -177,6 +177,11 @@ npx remotion studio                                                      # scrub
 - `--id` is required on both scripts. `render.mjs` writes to `out/<id in lower case>/`, the film's folder name by
   convention; if yours differs, pass `--film <folder>` so the mix finds it. A failed render prints `RENDER FAILED`
   and exits non-zero: chain the mix after it with `&&` so a failure stops there.
+- No GPU (a cloud or Linux box with no `/dev/dri`): ANGLE can't make a WebGL context and every frame fails with
+  "Error creating WebGL context". Set `REMOTION_GL=swangle` (SwiftShader, on the CPU) for stills, renders and the
+  studio. It works but it's slow: on 4 cores, about 9 s a frame at `--quality 0` and 25 s at `--quality 1`, so a
+  60 s film takes about 4 hours as a draft and 11 hours in full. Work in stills and short ranges, and render the
+  whole film rarely.
 - The first render downloads Remotion's headless browser (about 130 MB), once.
 - Renders go through Chrome's ANGLE backend on the GPU (`remotion.config.ts`, `chromiumOptions.gl = 'angle'`).
   If frames come out black or time out, check the GPU drivers first; `--concurrency 1` halves the memory.

@@ -26,7 +26,7 @@ try {
   fs.mkdirSync(dir, { recursive: true });
   const output = path.join(dir, `${opt('--name', 'draft')}.mp4`);
   const serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
-  const chromiumOptions = { gl: 'angle' };
+  const chromiumOptions = { gl: process.env.REMOTION_GL || 'angle' }; // no GPU (cloud box): REMOTION_GL=swangle
   const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions });
   const from = opt('--from', null);
   const to = opt('--to', null);
