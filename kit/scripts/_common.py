@@ -13,7 +13,7 @@ Every script takes --film <name> (default: mill), the folder under src/films/. A
 The ElevenLabs key is read from the ELEVENLABS_API_KEY environment variable or a .env file in the kit folder.
 It is never printed.
 """
-import json, os, pathlib, re, subprocess, sys, time, urllib.request
+import json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -129,8 +129,14 @@ def eleven(path, body=None, raw=False, timeout=600, headers=False):
 #    it's account-wide: anything else spent on the same key in that minute counts too. Say so when reporting.
 
 def counter():
-    """(characters used this period, the limit) for the whole account."""
-    d = eleven('/v1/user/subscription')
+    """(characters used this period, the limit) for the whole account; (None, None) if the key may not read it (a key
+    without the user_read permission gets a 401 here, and the call that spends must not fail because of that)."""
+    try:
+        d = eleven('/v1/user/subscription')
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            return None, None
+        raise
     return d.get('character_count'), d.get('character_limit')
 
 
@@ -151,8 +157,15 @@ def speech_cost(request_id, tries=10):
 def counter_cost(before, wait=75):
     """Credits used since `before` (a counter() reading), once the counter has caught up. An upper bound."""
     print(f'Waiting {wait} s for the account counter to catch up (it lags about a minute)...', flush=True)
+    if before[0] is None:
+        print('Credits: unknown. This key may not read the account (no user_read permission): see the usage page on '
+              'elevenlabs.io for what this call cost.')
+        return None
     time.sleep(wait)
     after = counter()
+    if after[0] is None:
+        print('Credits: unknown (the account counter could not be read after the call).')
+        return None
     used = after[0] - before[0]
     print(f'Credits: {used} by the account counter ({after[0]:,} of {after[1]:,} used this period). It is '
           'account-wide: anything else that used this key in the last minute is counted too, so this is an upper bound.')

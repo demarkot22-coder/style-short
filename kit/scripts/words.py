@@ -23,7 +23,13 @@ if src != str(f.voice):
 from faster_whisper import WhisperModel  # noqa: E402
 
 model = WhisperModel('medium', device='cpu', compute_type='int8')
-segs, _ = model.transcribe(str(f.voice), word_timestamps=True, vad_filter=False, language='en')
+# Decode with ffmpeg and hand Whisper the samples: faster-whisper's own decoder breaks on newer PyAV (19+).
+import subprocess  # noqa: E402
+import numpy as np  # noqa: E402
+_raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f.voice), '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+                      capture_output=True, check=True).stdout
+_a16 = np.frombuffer(_raw, dtype=np.int16).astype(np.float32) / 32768.0
+segs, _ = model.transcribe(_a16, word_timestamps=True, vad_filter=False, language='en')
 heard = [w for s in segs for w in s.words]
 words = []
 for w in heard:
