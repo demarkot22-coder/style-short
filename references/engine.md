@@ -14,7 +14,8 @@ kit/
   src/
     Root.tsx          one Remotion composition per film in films/index.ts
     Film.tsx          FilmPlayer: runs a film's engine each frame, draws captions and speed lines on top
-    Captions.tsx      from words.json, styled per film (FilmDef.captions: words a caption, position, lead, font)
+    Captions.tsx      from words.json, styled per film (FilmDef.captions: words a caption, position, lead, font;
+                      pairUnder pairs a quick word with the next, for a one-word reference that shows two now and then)
     SpeedLines.tsx    comic speed lines for a few panic beats (the film's `bursts`)
     types.ts          FilmDef, FilmEngine, Word, Burst
     films/

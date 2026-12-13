@@ -29,7 +29,7 @@ interface Group {
 }
 
 /** words in groups of `per`, broken at punctuation; a group that would be gone in under minHold takes one more */
-function groups(words: Word[], per: number, minHold: number): Group[] {
+function groups(words: Word[], per: number, minHold: number, pairUnder = 0): Group[] {
   const out: Group[] = [];
   let cur: Word[] = [];
   const flush = () => {
@@ -42,6 +42,12 @@ function groups(words: Word[], per: number, minHold: number): Group[] {
     if (per > 1 && /[.,!?;:]/.test(words[i].p)) {
       flush();
       continue;
+    }
+    if (per === 1 && pairUnder > 0 && cur.length === 1) {
+      const nxt = words[i + 1];
+      // a pair stays on one line at about 76 px: 18 characters at most
+      const fits = nxt && words[i].w.length + nxt.w.length + nxt.p.length + 1 <= 18;
+      if (nxt && fits && !/[.,!?;:]/.test(words[i].p) && nxt.s - words[i].s < pairUnder) continue;
     }
     if (cur.length >= per) {
       const nxt = words[i + 1];
@@ -58,7 +64,7 @@ export const Captions: React.FC<{ words: Word[]; style?: Partial<CaptionStyle> }
   const frame = useCurrentFrame();
   const { fps, height } = useVideoConfig();
   const t = frame / fps;
-  const gs = React.useMemo(() => groups(words, c.words, c.minHold), [words, c.words, c.minHold]);
+  const gs = React.useMemo(() => groups(words, c.words, c.minHold, c.pairUnder ?? 0), [words, c.words, c.minHold, c.pairUnder]);
   let shown: string | null = null;
   for (let i = 0; i < gs.length; i++) {
     const on = gs[i].s - c.lead;
@@ -84,7 +90,7 @@ export const Captions: React.FC<{ words: Word[]; style?: Partial<CaptionStyle> }
           WebkitTextStroke: c.stroke ? `${c.stroke}px ${c.strokeColor}` : undefined,
           paintOrder: 'stroke fill',
           textShadow: c.shadow,
-          whiteSpace: c.words > 1 ? 'nowrap' : undefined,
+          whiteSpace: c.words > 1 || (c.pairUnder ?? 0) > 0 ? 'nowrap' : undefined,
         }}
       >
         {shown}

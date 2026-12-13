@@ -105,6 +105,10 @@ cold test, on the same picture with only the music bed changed:
   a camera that swings 100 degrees or more. A join that looks smooth on stills a few frames apart can still count:
   check it with `$PY -I scripts/cutspots.py <work folder> <time>` (the detector's score frame by frame) on the
   measured render. `join()` in the starter's film.ts avoids all four.
+  A second film found three more: a whip pan whose turn eases to a stop either side of the cut reads as two cuts
+  (the frame after the cut barely moves, so the whip-in becomes its own peak; motion blur at quality 1 changed
+  nothing), while a whip that turns fastest at the cut reads as one; a lamp's bloom vanishing in one frame as the bulb
+  leaves the picture; and a character placed on one frame rather than walked in.
 - **Detail** (how busy the sets are): `$PY -I scripts/detail.py <video>` on theirs and ours, at full size. Use the
   edge-pixel share; the Laplacian compares the encoder and the engine more than the set (YouTube frames about 1,000,
   our renders about 50 to 70).

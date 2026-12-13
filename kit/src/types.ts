@@ -18,6 +18,10 @@ export interface Burst {
 export interface CaptionStyle {
   words: number; // words a caption (the worked example's reference: 1; the cold test's: 3)
   minHold: number; // with words > 1: a caption that would be gone sooner (s) takes one more word
+  /** with words = 1: a word that would be gone in under this (s) shares its caption with the next word, unless it ends
+   *  a phrase or the pair passes 18 characters; 0 = off. For a reference that is "one word at a time" but shows two in
+   *  about a quarter of its captions (its text events): 0.2 paired 20% of a 213 wpm take and held each 0.34 s. */
+  pairUnder?: number;
   y: number; // the caption's centre, 0-1 of the frame height
   lead: number; // seconds a caption comes up before its first word is spoken
   font: string; // 'CapSans' (Archivo Black) or 'Inter' (open fonts in public/fonts)
