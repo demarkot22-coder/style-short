@@ -13,7 +13,7 @@ Every script takes --film <name> (default: mill), the folder under src/films/. A
 The ElevenLabs key is read from the ELEVENLABS_API_KEY environment variable or a .env file in the kit folder.
 It is never printed.
 """
-import json, os, pathlib, re, subprocess, sys, time, urllib.request
+import json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -129,15 +129,36 @@ def eleven(path, body=None, raw=False, timeout=600, headers=False):
 #    it's account-wide: anything else spent on the same key in that minute counts too. Say so when reporting.
 
 def counter():
-    """(characters used this period, the limit) for the whole account."""
-    d = eleven('/v1/user/subscription')
+    """(characters used this period, the limit) for the whole account; None when the key may not read the account
+    (a key without user_read: then each call's own 'character-cost' response header is the cost, see header_cost)."""
+    try:
+        d = eleven('/v1/user/subscription')
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            return None
+        raise
     return d.get('character_count'), d.get('character_limit')
+
+
+def header_cost(h):
+    """The credits one call cost, from its 'character-cost' response header (None if the server didn't send it)."""
+    v = (h or {}).get('character-cost')
+    try:
+        return int(float(v)) if v is not None else None
+    except ValueError:
+        return None
 
 
 def speech_cost(request_id, tries=10):
     """The exact credits one text-to-speech request cost, from the account history; None if it can't be found."""
     if not request_id:
         return None
+    try:
+        eleven('/v1/history?page_size=1')
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):  # a key without speech_history_read
+            return None
+        raise
     for _ in range(tries):
         for it in eleven('/v1/history?page_size=30').get('history', []):
             if it.get('request_id') == request_id:
@@ -150,6 +171,10 @@ def speech_cost(request_id, tries=10):
 
 def counter_cost(before, wait=75):
     """Credits used since `before` (a counter() reading), once the counter has caught up. An upper bound."""
+    if before is None:
+        print("Credits: this key can't read the account counter; see the per-call 'character-cost' above, or the "
+              'ElevenLabs usage page.')
+        return None
     print(f'Waiting {wait} s for the account counter to catch up (it lags about a minute)...', flush=True)
     time.sleep(wait)
     after = counter()

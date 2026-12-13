@@ -23,7 +23,7 @@ public/<name>/music.mp3, then --check it.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import sys, time  # noqa: E402
-from _common import Film, film_name, args_without_film, eleven, counter, counter_cost, per_second_db  # noqa: E402
+from _common import Film, film_name, args_without_film, eleven, counter, counter_cost, header_cost, per_second_db  # noqa: E402
 
 
 def check(path, need):
@@ -73,8 +73,9 @@ if out.exists() and '--force' not in rest:
 print(f'Asking for {secs} s of music (the film is {film_len:.1f} s).')
 before = counter()
 t0 = time.time()
-audio = eleven('/v1/music?output_format=mp3_44100_192',
-               {'prompt': prompt, 'music_length_ms': secs * 1000, 'model_id': 'music_v1', 'force_instrumental': True}, raw=True)
+audio, hdr = eleven('/v1/music?output_format=mp3_44100_192',
+                    {'prompt': prompt, 'music_length_ms': secs * 1000, 'model_id': 'music_v1', 'force_instrumental': True}, raw=True, headers=True)
+print(f"character-cost header: {header_cost(hdr)}")
 out.write_bytes(audio)
 print(f'{out} in {time.time() - t0:.0f} s')
 check(out, film_len)

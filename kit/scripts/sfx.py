@@ -16,7 +16,7 @@ marks, sitting under the music. Then add each event to sound.json.
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import sys, time  # noqa: E402
-from _common import Film, film_name, args_without_film, eleven, counter, counter_cost, ff  # noqa: E402
+from _common import Film, film_name, args_without_film, eleven, counter, counter_cost, header_cost, ff  # noqa: E402
 
 f = Film(film_name())
 rest = args_without_film()
@@ -46,7 +46,9 @@ for name, text, length in todo:
     if length:
         body['duration_seconds'] = length
     mp3 = f.out / f'sfx_{name}.mp3'
-    mp3.write_bytes(eleven('/v1/sound-generation?output_format=mp3_44100_128', body, raw=True))
+    audio, hdr = eleven('/v1/sound-generation?output_format=mp3_44100_128', body, raw=True, headers=True)
+    mp3.write_bytes(audio)
+    print(f"{name}: character-cost header {header_cost(hdr)}")
     ff(['-i', str(mp3), '-ar', '48000', str(d / f'{name}.wav')])
     print(f'{d / name}.wav')
 counter_cost(before)  # one wait for the whole batch

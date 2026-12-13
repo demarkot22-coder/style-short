@@ -35,8 +35,9 @@ characters, logos, lines) goes into the film.
 - **ElevenLabs** (optional): the user's own key in `ELEVENLABS_API_KEY` or a `.env` in the project folder, for a
   generated voice, music and effects. Without it: the user records the narration (recommended) and brings music
   and effects they have the rights to.
-- A GPU: every render is WebGL, and the kit hasn't been tried without one. On Windows the kit renders through ANGLE (the GPU); see
-  `references/engine.md` if renders are slow or black.
+- A GPU, ideally: every render is WebGL. On Windows the kit renders through ANGLE (the GPU). Without one (a cloud
+  container), `REMOTION_GL=swangle` renders on the CPU, slowly: on 4 cores about 2.5 s a frame at quality 0 and 8 s
+  at quality 1, so an 80 s film is about 1.7 hours at quality 0 and 6 at quality 1. See `references/engine.md`.
 
 ## Costs: say them, then wait for a yes
 

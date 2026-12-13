@@ -14,7 +14,7 @@ put it at public/<name>/voice.wav and run scripts/words.py, which times the word
 import base64, hashlib, json, re, sys, time
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from _common import Film, film_name, ff, eleven, speech_cost
+from _common import Film, film_name, ff, eleven, speech_cost, header_cost
 
 f = Film(film_name())
 text = (f.src / 'script.txt').read_text(encoding='utf-8').strip()
@@ -57,8 +57,10 @@ for w in words:
     w['s'], w['e'] = round(w['s'], 3), round(w['e'], 3)
 f.words.write_text(json.dumps(words, ensure_ascii=False, indent=1), encoding='utf-8')
 cost = speech_cost(hdr.get('request-id'))
+if cost is None:
+    cost = header_cost(hdr)  # a key that can't read the history: the response's own character-cost header
 meta_p.write_text(json.dumps({'sig': sig, 'chars': len(text), 'credits': cost}))
-print(f'{f.voice} in {time.time() - t0:.0f} s; ' + (f'credits: {cost} (exact, from the account history)' if cost is not None
+print(f'{f.voice} in {time.time() - t0:.0f} s; ' + (f'credits: {cost} (exact, from the account history or the response header)' if cost is not None
       else 'credits: not found in the account history; check the ElevenLabs usage page'))
 for w in words:
     print(f"{w['s']:6.2f}-{w['e']:5.2f} {w['w']}{w['p']}")
