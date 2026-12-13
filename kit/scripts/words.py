@@ -23,7 +23,14 @@ if src != str(f.voice):
 from faster_whisper import WhisperModel  # noqa: E402
 
 model = WhisperModel('medium', device='cpu', compute_type='int8')
-segs, _ = model.transcribe(str(f.voice), word_timestamps=True, vad_filter=False, language='en')
+# decoded with ffmpeg, not by faster-whisper's own PyAV call: faster-whisper 1.2 passes PyAV an argument
+# (metadata_errors) that PyAV 14+ no longer takes, and transcribing a file path then fails before it starts
+import subprocess  # noqa: E402
+import numpy as np  # noqa: E402
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f.voice), '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+                     capture_output=True, check=True).stdout
+audio = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+segs, _ = model.transcribe(audio, word_timestamps=True, vad_filter=False, language='en')
 heard = [w for s in segs for w in s.words]
 words = []
 for w in heard:

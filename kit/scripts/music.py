@@ -48,7 +48,12 @@ def check(path, need):
 f = Film(film_name())
 rest = args_without_film()
 S = f.read_json('sound.json', default={})
-film_len = float(S.get('end', 60))
+_end = S.get('end', 60)
+if isinstance(_end, str) and _end.startswith('last'):  # "last+0.45": that long after the last word ends, as mix.py reads it
+    _words = f.read_json('words.json', [])
+    film_len = (_words[-1]['e'] if _words else 60) + float(_end[4:] or 0)
+else:
+    film_len = float(_end)
 out = f.pub / 'music.mp3'
 if '--check' in rest:
     if not out.exists():
