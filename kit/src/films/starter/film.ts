@@ -101,7 +101,8 @@ function joinAt(L: Shot[], id: string, at: number, blend = 0.9, lift = 0, turn =
 }
 
 // ---------------------------------------------------------------- camera helpers. mill also has bez (a curved move),
-// keyPath (one camera through many keyframes) and shake (impacts): copy them from films/mill/film.ts as you need them
+// keyPath (one camera through many keyframes) and shake (impacts): copy them from films/mill/film.ts as you need them.
+// whip (below) is unused here: wrap a shot's cam in it, and the next shot's, to whip between them
 /** A straight move from p0 to p1 between times a and b. */
 function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vector3, ease = easeInOutCubic) {
   return p0.clone().lerp(p1, ease(remap(t, a, b)));
@@ -124,6 +125,21 @@ function handheld(c: Cam, t: number, k = 1) {
   c.roll = (c.roll ?? 0) + noise1(t * 1.2, 25) * 0.005 * k;
   return c;
 }
+/** A whip pan across a cut: the camera turns away fast into the cut at the end of its shot (outs) and turns in from
+ *  the same direction at the start of the next (ins), `amount` radians over `len` seconds. The turn is fastest at the
+ *  cut, as a real whip is: eased to a stop either side of the cut, the frame after it barely moves and reverse-video's
+ *  detector counts the whip-in as a second cut (the second film's round 6). dir 1 or -1 (the same on both shots). */
+function whip(cam: (t: number) => Cam, a: number, b: number, dir: number, ins = true, outs = true, len = 0.2, amount = 0.7) {
+  return (t: number): Cam => {
+    const c = cam(t);
+    let yaw = 0;
+    if (outs) yaw += dir * amount * Math.pow(clamp01((t - (b - len)) / len), 3);
+    if (ins) yaw -= dir * amount * Math.pow(1 - clamp01((t - a) / len), 3);
+    if (yaw !== 0) c.tgt = c.pos.clone().add(c.tgt.clone().sub(c.pos).applyAxisAngle(V(0, 1, 0), -yaw));
+    return c;
+  };
+}
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 // ---------------------------------------------------------------- the word times we cut on (YOURS: your words)
 const WORDS = words as Word[];

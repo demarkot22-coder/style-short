@@ -15,9 +15,11 @@ for a, b in wins:
         merged.append([a, b])
 out, f = [], 0
 for a, b in merged + [[N, N]]:
-    while f < a:
-        e = min(a - 1, f + chunk - 1)
-        out.append((f, e, 0)); f = e + 1
+    if f < a:  # the stretch before the window, in equal parts of at most chunk frames (no 8-frame tail parts:
+        k = -(-(a - f) // chunk)  # every part bundles the project again, about a minute)
+        for i in range(k):
+            e = f + (a - f) // (k - i) - 1
+            out.append((f, e, 0)); f = e + 1
     if a < N:
         out.append((a, b, 1)); f = b + 1
 print('# from to quality')

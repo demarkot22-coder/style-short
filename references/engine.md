@@ -175,9 +175,10 @@ $PY -I scripts/mix.py --film <name> out/<name>/full1.mp4 out/<name>/full1_mix.mp
 npx remotion studio                                                      # scrub it live (slow on big scenes)
 scripts/render_chunks.sh <Id> v2 [quality] [chunk] [concurrency]         # the whole film in chunks that survive a restart
 $PY -I scripts/q1_ranges.py <frames> 4.3-4.8 11.0-11.3 > out/<name>/ranges.txt   # quality 1 only in these windows (s)
-scripts/render_mixed.sh <Id> final out/<name>/ranges.txt                  # render those parts, join them
+node scripts/render_mixed.mjs --id <Id> --name final --ranges out/<name>/ranges.txt   # render them (one bundle), join
 $PY -I scripts/cutscore.py out/<name>/draft1.mp4 [start end]              # the cuts reverse-video's detector would count
 $PY -I scripts/edges.py out/stills                                       # edge pixels of stills, as detail.py measures
+$PY -I scripts/emotion.py out/<name>/draft1.mp4 [start end]              # element motion on a clip, as measure.py does
 ```
 
 - `--id` is required on both scripts. `render.mjs` writes to `out/<id in lower case>/`, the film's folder name by
@@ -189,9 +190,10 @@ $PY -I scripts/edges.py out/stills                                       # edge 
 - No GPU (a cloud container): `REMOTION_GL=swangle` before `node scripts/...` renders through SwiftShader on the CPU.
   On 4 cores: a still about 30 s, quality 0 about 2.5 s a frame, quality 1 about 8 s. Render a long film with
   `render_chunks.sh` (each chunk is its own file, a restart skips the ones on disk) and run it under `nohup`.
-  Every chunk bundles `src/` again, so don't edit `src/` while one runs: work in a copy of the project (`src`,
+  Every chunk bundles `src/` again (`render_mixed.mjs` bundles once, at its start), so don't edit `src/` while
+  `render_chunks.sh` runs: work in a copy of the project (`src`,
   `package.json`, `tsconfig.json`, `remotion.config.ts`, with `node_modules` and `public` linked) and copy back after.
-- Without a GPU, quality 1 everywhere costs three times the hours. `q1_ranges.py` and `render_mixed.sh` put it
+- Without a GPU, quality 1 everywhere costs three times the hours. `q1_ranges.py` and `render_mixed.mjs` put it
   only where motion blur shows (whips, joins, a thrown prop) and quality 0 elsewhere. Motion blur doesn't stop
   a whip counting as two cuts: check a whip or a join with `cutscore.py` on a short test render first
   (`references/loop.md`).

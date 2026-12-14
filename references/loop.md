@@ -109,9 +109,25 @@ cold test, on the same picture with only the music bed changed:
   (the frame after the cut barely moves, so the whip-in becomes its own peak; motion blur at quality 1 changed
   nothing), while a whip that turns fastest at the cut reads as one; a lamp's bloom vanishing in one frame as the bulb
   leaves the picture; and a character placed on one frame rather than walked in.
+  And three more: a dissolve between two very different looks (a bright close-up into a dark room) counts twice,
+  because the colour histogram swings on every frame of the fade (a dissolve between two lit places counted once); a
+  big object moving fast inside a close frame (a block turning over and leaving the top of the frame in eight frames)
+  counts as a cut, so stand the camera back while it moves; and nothing else does. Check a suspect stretch before the
+  full render with `$PY -I scripts/cutscore.py <test render>` (the same detector on any clip).
+- **Element motion** (what moves once the camera move is taken out) is measured on 160 px grey frames, per shot,
+  then the median of the shots. Small movement doesn't register: papers stirring a centimetre on a board, a bulb
+  swinging a few degrees (0.0125 to 0.0132), measured nothing. Rain over the whole frame and people crossing it do.
+  Clean, flat-shaded frames also score lower than painted, busy ones for the same move (theirs score 0.02 to 0.03 on
+  a plain push-in), so detail and element motion rise together. Check a change on a short test render with
+  `$PY -I scripts/emotion.py <clip> [start end]`, which matches measure.py's per-shot numbers.
 - **Detail** (how busy the sets are): `$PY -I scripts/detail.py <video>` on theirs and ours, at full size. Use the
   edge-pixel share; the Laplacian compares the encoder and the engine more than the set (YouTube frames about 1,000,
-  our renders about 50 to 70).
+  our renders about 50 to 70). It is a median over one frame a second, so find the plain seconds first (`fps=1`
+  frames through `scripts/edges.py`) and dress the wides that are under their floor: a close-up of one object stays
+  plain however it is dressed, and theirs have soft close-ups too.
+- **Don't render two things at once on a CPU.** Without a GPU every render shares the cores: stills or a test clip
+  beside a long render made its motion-blur frames four times slower. Work on the next round in a copy of the project
+  while a render runs, check it on stills between renders.
 - A value inside their range is done. Don't spend rounds on a noisy row's last few points.
 
 ## Running unattended
