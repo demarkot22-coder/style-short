@@ -196,7 +196,9 @@ $PY -I scripts/emotion.py out/<name>/draft1.mp4 [start end]              # eleme
 - Without a GPU, quality 1 everywhere costs three times the hours. `q1_ranges.py` and `render_mixed.mjs` put it
   only where motion blur shows (whips, joins, a thrown prop) and quality 0 elsewhere. Motion blur doesn't stop
   a whip counting as two cuts: check a whip or a join with `cutscore.py` on a short test render first
-  (`references/loop.md`).
+  (`references/loop.md`). The second film's final, 2,388 frames with 253 at quality 1, took 2 h 56 min on 4 cores
+  with nothing else running: quality 0 at 2.4 to 4.4 s a frame, quality 1 at 7.5 to 26 s (rain and blur cost most).
+  Running stills or a test beside it made quality 1 four times slower: render alone.
 - `--quality 0` is one subframe a frame: fine for stills and layout. `--quality 1` renders each shot's motion blur
   and is what you measure.
 - Measure full-size renders only (`--scale 1`, the default). Small renders look brighter and sharper.

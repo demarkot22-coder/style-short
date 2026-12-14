@@ -114,6 +114,11 @@ cold test, on the same picture with only the music bed changed:
   big object moving fast inside a close frame (a block turning over and leaving the top of the frame in eight frames)
   counts as a cut, so stand the camera back while it moves; and nothing else does. Check a suspect stretch before the
   full render with `$PY -I scripts/cutscore.py <test render>` (the same detector on any clip).
+  The other way round too: dissolves sit near the detector's line, so a change to either side of one (rain over
+  the outgoing shot, motion blur on the move into it) can drop it from the count. In the second film's final two
+  dissolves fell under the line and cuts a minute went 17.3 to 13.6 with five fewer counted, three of them false.
+  Before logging a drop in cuts as a fix, find each vanished cut with `cutscore.py` on both renders and say which
+  were real place changes.
 - **Element motion** (what moves once the camera move is taken out) is measured on 160 px grey frames, per shot,
   then the median of the shots. Small movement doesn't register: papers stirring a centimetre on a board, a bulb
   swinging a few degrees (0.0125 to 0.0132), measured nothing. Rain over the whole frame and people crossing it do.
