@@ -10,7 +10,7 @@ import { clamp01, rng } from './util';
 
 export type Face = 'neutral' | 'smug' | 'determined' | 'angry' | 'laugh' | 'shock' | 'worried' | 'blow' | 'smirk' | 'sleepy';
 export type Hat = 'flatcap' | 'tophat' | 'cap' | 'beanie' | 'none';
-export type Arms = 'down' | 'hips' | 'point' | 'up' | 'lantern' | 'cross' | 'hammer' | 'blow' | 'belly' | 'flail' | 'coin' | 'shrug' | 'grope' | 'fan' | 'cough' | 'raise' | 'hang' | 'match' | 'knock';
+export type Arms = 'down' | 'hips' | 'point' | 'up' | 'lantern' | 'cross' | 'hammer' | 'blow' | 'belly' | 'flail' | 'coin' | 'shrug' | 'grope' | 'fan' | 'cough' | 'raise' | 'hang' | 'match' | 'knock' | 'ears' | 'ear';
 
 export interface CastSpec {
   body: string; // vest / coat
@@ -359,6 +359,12 @@ export class Actor {
         case 'raise':
           // one hand up beside the head: making a point ("the air")
           return side < 0 ? [-215, HEAD_Y - 50, -205, T_TOP + 10] : [112, T_BOT - 36, 122, T_TOP + 120];
+        case 'ears':
+          // both hands clamped over the ears (a deafening blast)
+          return [side * (HEAD_R + 4), HEAD_Y + 14, side * 196, T_TOP + 6];
+        case 'ear':
+          // one hand cupped behind an ear, listening
+          return side > 0 ? [HEAD_R + 12, HEAD_Y + 4, 206, T_TOP - 6] : [-112, T_BOT - 36, -122, T_TOP + 120];
         case 'cough':
           return side > 0 ? [(p.turn ?? 0) * 48 + 18, HEAD_Y + 66, 150, T_TOP + 70] : [-112, T_BOT - 36, -122, T_TOP + 120];
         default:
@@ -394,9 +400,9 @@ export class Actor {
       if (side > 0 && (arms === 'match' || (p.armsFrom === 'match' && k < 0.5))) this.match(hx, hy, arms === 'match' ? ph : 1);
     };
     // a hand at the face (fanning, coughing) is drawn over the head; the other arm hangs behind the torso
-    const late = arms === 'fan' || arms === 'cough' || arms === 'hang' || arms === 'match'; // 'hang' lifts the lantern over the hat brim; the match's flame rises past the face
+    const late = arms === 'fan' || arms === 'cough' || arms === 'hang' || arms === 'match' || arms === 'ears' || arms === 'ear'; // 'hang' lifts the lantern over the hat brim; the match's flame rises past the face
     const front = !late && arms !== 'down' && arms !== 'point' && arms !== 'lantern' && arms !== 'hammer' && arms !== 'blow';
-    if (late) drawArm(-1);
+    if (late) { if (arms !== 'ears') drawArm(-1); }
     else if (!front) {
       drawArm(-1);
       drawArm(1);
@@ -595,7 +601,10 @@ export class Actor {
     this.face(p, turn, 0); // ink lines stay ink: the soot is smudges now, the face stays light
     this.hat(turn, soot);
     c.restore();
-    if (late) drawArm(1);
+    if (late) {
+      if (arms === 'ears') drawArm(-1); // both hands over the ears, in front of the head
+      drawArm(1);
+    }
     this.breath(p);
     this.emanata(p);
     c.restore();

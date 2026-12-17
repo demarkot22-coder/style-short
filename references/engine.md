@@ -180,6 +180,9 @@ npx remotion studio                                                      # scrub
 - The first render downloads Remotion's headless browser (about 130 MB), once.
 - Renders go through Chrome's ANGLE backend on the GPU (`remotion.config.ts`, `chromiumOptions.gl = 'angle'`).
   If frames come out black or time out, check the GPU drivers first; `--concurrency 1` halves the memory.
+  On a machine with no GPU (a cloud container) set `REMOTION_GL=swangle` before `render.mjs` or `stills.mjs`:
+  Chrome then draws with SwiftShader on the CPU. It is slow (about 3 s a frame at `--quality 0 --scale 0.6667`,
+  far more at `--quality 1`), so look at stills first and render the full film once the frames are right.
 - `--quality 0` is one subframe a frame: fine for stills and layout. `--quality 1` renders each shot's motion blur
   and is what you measure.
 - Measure full-size renders only (`--scale 1`, the default). Small renders look brighter and sharper.
