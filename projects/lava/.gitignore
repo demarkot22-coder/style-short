@@ -1,0 +1,6 @@
+node_modules/
+out/
+teardown/
+# rebuilt by scripts/sound.sh
+public/lava/voice*.wav
+public/lava/music.mp3
