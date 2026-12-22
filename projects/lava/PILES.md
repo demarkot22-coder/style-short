@@ -11,4 +11,5 @@ that never rests, hook in the first breath, foil, escalation, everyday explainer
   town in knitwear, a sheep that nothing surprises.
 - World: a northern fishing harbour of painted corrugated-iron houses under a volcano, day to aurora night.
 - Colours: royal blue, sulphur yellow, molten orange, plum shadows.
-- Voice: a synthetic narrator made from a written description (no real person's voice). Music and effects: made here.
+- Voice: a synthetic narrator made from a written description (no real person's voice). Music: made for this film by a free
+  model. Effects: public-domain clips, trimmed and layered, plus a few made from scratch.

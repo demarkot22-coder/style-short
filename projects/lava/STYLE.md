@@ -13,6 +13,7 @@ Three references, taken apart with reverse-video. All 9:16, 720x1280, 30 fps.
 | Saturation, warmth | 0.465, +0.103 | 0.585, -0.005 | 0.388, +0.034 | 0.40 to 0.58 |
 | Captions | 1 word, 0.25 s, 70.5% down | same | same | one word, very short ones joined, 0.25 s, 70.5% down |
 | Caption lettering | white heavy Franklin, solid black rim, 4.38% of the height | same, 4.37% | same, 4.27% | same kind of letter, 4.3 to 4.4% |
+| Gap between two caption words, at 1080 wide | 24 to 26 px | 27 px | not measured | 25 to 30 px |
 | Pauses over 0.25 s | 0 a minute | 0.9 | 4.5 | 0 to 4.5 a minute |
 | Caption lead | 0.15 s | 0.12 s | 0.16 s | 0.13 s |
 | Words, words a minute | 218, 201 | 246, 229 | 235, 215 | 200 to 230 a minute |

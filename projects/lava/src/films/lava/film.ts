@@ -507,11 +507,11 @@ function shots(): Shot[] {
     ]),
     act: (t, f) => {
       quay(f, t, { H: 7.4, heat: 0.95, speed: 0.4, wall: 1, back: 3.0 }, { pumps: true, near: false, sea: 0.5 });
-      f.pumpsOn(t, W.forty - 0.1);
       const all = W.forty + 0.15;
       f.harbour.pumps.visible = t >= all;
       f.harbour.single.visible = t < all;
-      f.popPumps(t, W.now - 0.12, all - 0.25);
+      f.popPumps(t, W.now - 0.12, all - 0.25); // first: the smoke below asks which pumps have landed
+      f.pumpsOn(t, W.forty - 0.1);
       f.put('hero', V(-6.7, 0, 3.4), { face: 'deadpan', arms: 'hips', turn: -0.2 });
       f.harbour.update(t, 1.5 * smoothstep(W.drinking - 0.1, W.night + 0.2, t));
     },

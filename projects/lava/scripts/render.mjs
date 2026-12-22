@@ -38,6 +38,9 @@ try {
     composition,
     codec: 'h264',
     crf: 16,
+    // what players and YouTube expect; the default is full-range BT.601, which some of them show with shifted colours
+    colorSpace: 'bt709',
+    pixelFormat: 'yuv420p',
     outputLocation: output,
     inputProps,
     chromiumOptions,

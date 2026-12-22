@@ -135,7 +135,7 @@ def main():
         if not pic.exists():
             sys.exit(f'No picture at {pic}: did the render fail?')
         final = Path(rest[1]) if len(rest) > 1 else f.out / f'{f.name}.mp4'
-        ff(['-i', str(pic), '-i', str(f.out / S.get('mix', 'mix.wav')), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', str(final)])
+        ff(['-i', str(pic), '-i', str(f.out / S.get('mix', 'mix.wav')), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'apad', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', str(final)])
         print('wrote', final)
 
 

@@ -34,6 +34,7 @@ function caption(c: CanvasRenderingContext2D, W: number, H: number, t: number, w
   c.save();
   c.font = `${s.weight} ${s.size * k}px ${s.font}`;
   (c as unknown as { letterSpacing: string }).letterSpacing = `${s.spacing * s.size * k}px`;
+  (c as unknown as { wordSpacing: string }).wordSpacing = `${s.gap * s.size * k}px`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.lineJoin = 'round';

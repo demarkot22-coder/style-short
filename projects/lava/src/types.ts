@@ -23,6 +23,7 @@ export interface CaptionStyle {
   lead: number; // seconds a caption comes up before its first word is spoken
   font: string; // 'CapSans' (Archivo Black), 'Franklin' (Libre Franklin Black) or 'Inter' (open fonts in public/fonts)
   spacing: number; // letter-spacing, em
+  gap: number; // extra space between the words of one caption, em: a heavy face with a thick outline needs it
   weight: number;
   size: number; // px at 1080 wide
   color: string;

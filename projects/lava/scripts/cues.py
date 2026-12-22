@@ -25,6 +25,10 @@ voice = subprocess.run(['ffmpeg', '-hide_banner', '-i', R + 'public/lava/voice.w
 V = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', voice)[-1])
 C = []
 def cue(name, when, db, trim=None, fade=0.05, at='peak'):
+    # The numbers below rank the effects against each other; this line sets how loud they all are. Measured with the same
+    # tool the references keep their effects 4 to 11 dB under the voice (median): at face value ours sat 0.5 dB under it,
+    # and covered the end of the punchline word.
+    db = -4 + 0.9 * (db - 1)
     x = load(R + f'public/lava/sfx/{name}.wav')
     if trim: seg = x[int(trim[0] * SR):int(trim[1] * SR)]
     else: seg = x; trim = [0, round(len(x) / SR, 3)]
@@ -70,7 +74,7 @@ cue('grind', 'growing+0.45', -8, None, 0.4)
 # --- forty-three pumps
 cue('pumps_in', 'Now-0.02', -8, None, 0.1, S)
 cue('engine', 'pump-0.6', -11, None, 1.0, S)
-cue('gush', 'forty-three-0.12', -8, None, 1.0, S)
+cue('gush', 'forty-three-0.12', -9.5, None, 1.0, S)
 cue('motor', 'drinking-0.4', -13, [0, 3.0], 1.0, S)
 cue('whoosh', "Mine's+0.12", -5)
 # --- the piece
@@ -84,10 +88,10 @@ cue('baa', 'dead.e+0.02', -10, [0, 1.0], 0.3)
 cue('rush', 'lava#4', -9, [0.2, 3.8], 0.9, S)
 cue('swish', 'goes+0.05', -12)
 cue('gulls', 'way#1', -16, [0, 1.0], 0.4, S)
-cue('trickle', 'the#13', -7, None, 0.05, S)
+cue('trickle', 'the#13', -7, [0, 0.4], 0.1, S)  # gone before the s of "mayor's"
 cue('burst', "mayor's+0.06", 1, [0, 0.74], 0.25)
 cue('whoosh', "mayor's+0.5", -6, [0, 0.62], 0.12)
-J = {'end': 'last+0.5', 'music': 'music.mp3', 'music_start': 0, 'bed_under': 20, 'voice_eq': 'highpass=f=60,treble=g=2.8:f=4300:t=q:w=0.7', 'lufs': -14, 'ceiling_db': -1.8, 'events': C}
+J = {'end': 'last+0.5', 'music': 'music.mp3', 'music_start': 0, 'bed_under': 18.5, 'voice_eq': 'highpass=f=60,treble=g=2.8:f=4300:t=q:w=0.7', 'lufs': -14, 'ceiling_db': -1.8, 'events': C}
 s = json.dumps(J, indent=1)
 s = re.sub(r'\[\s+("[^"]+"),\s+("[^"]+"),\s+([-\d.]+),\s+([-\d.]+),\s+\[\s+([-\d.]+),\s+([-\d.]+)\s+\],\s+([-\d.]+)\s+\]', r'[\1, \2, \3, \4, [\5, \6], \7]', s)
 open(FILM + 'sound.json', 'w').write(s + '\n')

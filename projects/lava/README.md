@@ -22,8 +22,22 @@ bash scripts/sound.sh
 python3 scripts/mix.py --film lava out/lava/final.mp4 out/lava/lava.mp4
 ```
 
-No graphics card needed; on four CPU cores the picture takes under an hour. Add `--sound=sound_alt.json` to the last
-command for the version with the brighter narrator.
+No graphics card needed. Add `--sound=sound_alt.json` to the last command for the version with the brighter narrator.
+
+Faster on several cores: one preview server per core, each on its own port and its own part of the 1906 frames, then
+`encode.sh` in place of the render command. The film was made this way, in 40 minutes on four cores.
+
+```bash
+node scripts/lab.mjs --port 7788
+```
+
+```bash
+curl "localhost:7788/range?film=Lava&from=0&to=476&w=1080&q=1&out=out/lava/final&resume=1"
+```
+
+```bash
+bash scripts/encode.sh out/lava/final out/lava/final.mp4
+```
 
 ## Change it
 
@@ -33,7 +47,7 @@ command for the version with the brighter narrator.
 | Shots, camera, staging | `src/films/lava/film.ts`: every time in it is a word, so the film follows the voice |
 | The cast's clothes and faces | `src/films/lava/looks.ts` |
 | Colours and light | `src/films/lava/looks.ts` and `sky.ts` |
-| Caption lettering | `captions` in `src/films/lava/index.ts` |
+| Caption lettering and spacing | `captions` in `src/films/lava/index.ts` |
 | Effects and when they land | `scripts/cues.py`, which writes `sound.json` |
 | Music level along the story | `scripts/bed.py` |
 

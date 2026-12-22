@@ -188,9 +188,15 @@ export class CandleTable {
     this.flame.rotation.z = 0.05 * Math.sin(t * 9) + 0.03 * Math.sin(t * 23);
     const idx = this.run.geometry.index!;
     this.run.geometry.setDrawRange(0, Math.floor((idx.count / 72) * Math.min(1, run * 3)) * 72);
-    const k = Math.max(0, (run - 0.22) / 0.78);
-    this.wax.mesh.visible = k > 0.001;
-    if (k <= 0.001) return;
+    // the puddle starts when the run lands (run 1/3): a swelling at its foot that spreads over the holder's rim. Its first
+    // shapes were too thin to clear the brass and poked through it like crumpled paper.
+    const land = Math.min(1, Math.max(0, (run - 0.325) / 0.1));
+    this.wax.mesh.visible = land > 0;
+    if (land <= 0) return;
+    const k = Math.max(0.25, (run - 0.22) / 0.78);
+    const g = 0.3 + 0.7 * (1 - Math.pow(1 - land, 3));
+    this.wax.mesh.scale.set(0.1 * g, 0.1 * (0.75 + 0.25 * land), 0.1 * g);
+    this.wax.mesh.position.set(-0.1 * (1 - g), 0.12, 0.12 * (1 - g));
     const nose = -2 + 21 * k;
     const w = 5 + 8.5 * Math.pow(k, 0.7);
     const H = 2.3 + 0.9 * k;
