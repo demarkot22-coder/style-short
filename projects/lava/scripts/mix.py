@@ -13,12 +13,14 @@ Reads src/films/<name>/sound.json:
   voice, mix   another voice file in public/<name>/ and another name for the mix (default voice.wav, mix.wav), so a
                second sound for the same picture can sit in its own json: mix.py --film <name> --sound=sound_alt.json
   voice_eq     an ffmpeg filter chain on the voice (keep it light, at most +-3 dB a band: judge it by ear)
+  fx_dips      [[from s, to s, dB], ...]: the effects (not the music) come down by that much there, with 60 ms ramps,
+               so a softly spoken word isn't covered. cues.py works them out.
   lufs         the master's loudness (default -14). YouTube and Instagram turn louder masters down to about -14, so
                a reference at -9 to -11 doesn't need matching: going louder only adds limiting.
   ceiling_db   the master's true-peak ceiling (default -1.0 dBTP)
   events       [file in public/<name>/sfx/, when its peak lands (s), the peak's offset in the file (s), gain dB,
                 trim [from, to] or null, fade-out s]
-               "When" can be a word instead of seconds, so the effects follow a new take or tighten.py the way W does:
+               "When" can be a word instead of seconds, so the effects follow a new voiceover the way W does:
                "went" (the word's start), "went#1" (its second saying), "went.e" (its end), with an offset after it,
                "went+0.12" or "Oi.e-0.05". Plain seconds stay where they are when the words move.
 
@@ -65,9 +67,17 @@ VOICE_EQ = S.get('voice_eq') or 'anull'
 BED_UNDER = float(_os.environ.get('BED_UNDER', S.get('bed_under', 21)))  # BED_UNDER=19 tries a level without editing
 MUSIC_START = float(S.get('music_start', 0))
 EVENTS = S.get('events', [])
+DIPS = S.get('fx_dips', [])
 LUFS = float(S.get('lufs', -14))
 CEIL = float(S.get('ceiling_db', -1.0))
 music = f.pub / S['music'] if S.get('music') else None
+
+
+def dips():
+    if not DIPS:
+        return ''
+    e = '+'.join(f'{d}*clip(min((t-{a - 0.06:.3f})/0.06,({b + 0.06:.3f}-t)/0.06),0,1)' for a, b, d in DIPS)
+    return f",asetnsamples=n=256,volume='pow(10,-({e})/20)':eval=frame"
 
 
 def master(pre, dst):
@@ -118,7 +128,7 @@ def main():
         mix_in.append('[bed]')
         print(f'voice {vI:.1f} LUFS, music {mI:.1f} -> bed gain {mgain:+.1f} dB ({BED_UNDER} LU under the voice)')
     if labels:
-        chains.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0:duration=longest,extrastereo=m=0.35,apad=whole_dur={END}[fx]')
+        chains.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0:duration=longest,extrastereo=m=0.35{dips()},apad=whole_dur={END}[fx]')
         mix_in.append('[fx]')
     chains.append(''.join(mix_in) + f'amix=inputs={len(mix_in)}:normalize=0:duration=longest,atrim=0:{END},aformat=sample_rates=48000:channel_layouts=stereo[mix]')
     pre = f.out / 'mix_pre.wav'

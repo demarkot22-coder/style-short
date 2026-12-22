@@ -1,17 +1,17 @@
 #!/bin/bash
-# Rebuilds the whole soundtrack from the untouched voice take and the raw music, in about a minute.
+# Rebuilds the whole soundtrack from the untouched voiceover and the raw music, in about a minute.
 #   bash scripts/sound.sh [python]      (python needs numpy and scipy; ffmpeg on the PATH)
-# Writes out/lava/mix.wav, and out/lava/mix_alt.wav with the brighter narrator. Picture times come from words.json,
-# which this also writes: the same voice always gives the same times.
+# The voiceover isn't in the repo: put it at public/lava/voice_orig.mp3 (or .wav) first. Writes out/lava/mix.wav, and
+# words.json, which the picture is timed by: the same voiceover always gives the same times.
 set -e
 cd "$(dirname "$0")/.."
 PY=${1:-python3}; V=public/lava
-[ -f $V/voice_orig.wav ] || ffmpeg -v error -i $V/voice_orig.flac -c:a pcm_s16le $V/voice_orig.wav
+if [ ! -f $V/voice_orig.wav ]; then
+  [ -f $V/voice_orig.mp3 ] || { echo "Put the voiceover at $V/voice_orig.mp3 first."; exit 1; }
+  ffmpeg -v error -i $V/voice_orig.mp3 -ac 1 -ar 44100 $V/voice_orig.wav
+fi
 $PY scripts/retime.py --apply | tail -1
-$PY scripts/bright.py > /dev/null
 $PY scripts/ride.py
-$PY scripts/ride.py voice_bright.wav voice_alt.wav
-$PY scripts/cues.py | sed -n 1p
+$PY scripts/cues.py | sed -n 2p
 $PY scripts/bed.py $V/music_orig.mp3 | tail -1
 $PY scripts/mix.py --film lava | tail -1
-$PY scripts/mix.py --film lava --sound=sound_alt.json | tail -1

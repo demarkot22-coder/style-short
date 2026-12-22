@@ -21,7 +21,8 @@ def loudest(x, win=0.3):
     return -0.7 + 10 * np.log10(m + 1e-12)
 def peak(x):
     return int(np.convolve(np.abs(x), np.ones(240) / 240, 'same').argmax()) / SR
-voice = subprocess.run(['ffmpeg', '-hide_banner', '-i', R + 'public/lava/voice.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+VOICE_EQ = 'highpass=f=60,acompressor=threshold=-24dB:ratio=2:attack=10:release=150:knee=6:detection=rms'  # no tone change: a light 2:1 levelling
+voice = subprocess.run(['ffmpeg', '-hide_banner', '-i', R + 'public/lava/voice.wav', '-af', VOICE_EQ + ',ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr  # as the mix hears it
 V = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', voice)[-1])
 C = []
 def cue(name, when, db, trim=None, fade=0.05, at='peak'):
@@ -91,11 +92,33 @@ cue('gulls', 'way#1', -16, [0, 1.0], 0.4, S)
 cue('trickle', 'the#13', -7, [0, 0.4], 0.1, S)  # gone before the s of "mayor's"
 cue('burst', "mayor's+0.06", 1, [0, 0.74], 0.25)
 cue('whoosh', "mayor's+0.5", -6, [0, 0.62], 0.12)
-J = {'end': 'last+0.5', 'music': 'music.mp3', 'music_start': 0, 'bed_under': 18.5, 'voice_eq': 'highpass=f=60,treble=g=2.8:f=4300:t=q:w=0.7', 'lufs': -14, 'ceiling_db': -1.8, 'events': C}
+# A softly spoken word mustn't sit under an effect: where the effects come within 9 dB of the voice in the speech band,
+# they dip for that word, 8 dB at the most.
+W = json.load(open(FILM + 'words.json'))
+def when(v):
+    m = re.fullmatch(r'(.+?)(?:#(\d+))?(\.e)?([+-]\d*\.?\d+)?', v)
+    q = [x for x in W if x['w'] == m[1]][int(m[2] or 0)]
+    return (q['e'] if m[3] else q['s']) + float(m[4] or 0)
+fx = np.zeros(int((W[-1]['e'] + 2) * SR))
+for name, t, pk, g, (a, b), fade in C:
+    y = load(R + 'public/lava/sfx/' + name)[int(a * SR):int(b * SR)] * 10 ** (g / 20)
+    y = y * np.clip((len(y) - np.arange(len(y))) / max(1, fade * SR), 0, 1)
+    i = int(max(0, when(t) - (pk - a)) * SR); y = y[:max(0, len(fx) - i)]; fx[i:i + len(y)] += y
+vo = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', R + 'public/lava/voice.wav', '-af', VOICE_EQ, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
+def speech(x):
+    f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(np.fft.rfft(x) * ((f > 300) & (f < 4000)), len(x))
+vs, fs = speech(vo.astype(float)), speech(fx)
+def level(x, a, b): return 10 * np.log10(np.mean(x[int(a * SR):int(b * SR)] ** 2) + 1e-12)
+D = []
+for w in W:
+    a, b = w['s'], max(w['e'], w['s'] + 0.06)
+    need = 9 - (level(vs, a, min(b, len(vs) / SR)) - level(fs, a, b))
+    if need > 0.5: D.append([round(a, 2), round(b, 2), round(min(need, 8), 1), w['w']])
+print(len(D), 'words get a dip in the effects:', ', '.join(f'{d[3]} {d[0]:.1f}s -{d[2]}' for d in D))
+J = {'end': 'last+0.5', 'music': 'music.mp3', 'music_start': 0, 'bed_under': 18.5, 'voice_eq': VOICE_EQ, 'lufs': -14, 'ceiling_db': -1.8, 'fx_dips': [d[:3] for d in D], 'events': C}
 s = json.dumps(J, indent=1)
 s = re.sub(r'\[\s+("[^"]+"),\s+("[^"]+"),\s+([-\d.]+),\s+([-\d.]+),\s+\[\s+([-\d.]+),\s+([-\d.]+)\s+\],\s+([-\d.]+)\s+\]', r'[\1, \2, \3, \4, [\5, \6], \7]', s)
+s = re.sub(r'\[\s+([-\d.]+),\s+([-\d.]+),\s+([-\d.]+)\s+\]', r'[\1, \2, \3]', s)
 open(FILM + 'sound.json', 'w').write(s + '\n')
-# the same film with the brighter narrator (scripts/bright.py), for the user to judge by ear
-open(FILM + 'sound_alt.json', 'w').write(s.replace('"end"', '"voice": "voice_alt.wav",\n "mix": "mix_alt.wav",\n "end"', 1).replace(J['voice_eq'], 'highpass=f=60,equalizer=f=3400:t=q:w=1.1:g=-2', 1) + '\n')
 print(len(C), 'effects,', f'voice {V} LUFS')
 for c in C: print(f'{c[0]:13s} {c[1]:18s} gain {c[3]:6.1f}  {c[4]}')

@@ -59,24 +59,26 @@ fix, and how it was checked. Their numbers come from `teardown/` (measured with 
 1906 frames, 40 minutes on four processor cores, then every frame opened and checked. The encoded file was measured with the
 same tool as the references:
 
-| | rail | oil | cart | final film |
-|---|---|---|---|---|
-| Length | 65.2 s | 64.6 s | 66.9 s | 63.5 s |
-| Shots, cuts a minute | 8, 6.4 | 20, 17.6 | 9, 7.2 | 16, 14.2 |
-| First cut | 3.73 s | 1.3 s | 2.07 s | 2.3 s |
-| Brightness | 0.438 | 0.395 | 0.441 | 0.424 |
-| Black floor, white | 0.139, 0.788 | 0.084, 0.931 | 0.157, 0.815 | 0.104, 0.886 |
-| Saturation | 0.465 | 0.585 | 0.388 | 0.597 |
-| Captions | 1 word, 0.25 s, 70.5% down | same | same | 1 word, 0.25 s, 70.4% down |
-| Caption height | 4.38% | 4.37% | 4.27% | 4.58% |
-| Words a minute | 201 | 229 | 215 | 218 |
-| Talking | 99.7% | 99.8% | 98.1% | 98.2% |
-| Pauses over 0.25 s, a minute | 0 | 0.9 | 4.5 | 4.7 |
-| Loudness, range, peak | -14.1, 3.2, -2.2 | -14.0, 2.4, -2.1 | -14.1, 2.9, -2.0 | -14.0, 2.3, -3.1 |
-| Music under the voice, present | -20.0 dB, 96% | -21.8 dB, 91% | -16.8 dB, 94% | -20.5 dB, 92% |
-| Effects a minute, against the voice | 17.5, -6 dB | 20.4, -11 dB | 47.5, -4 dB | 20.8, -4.3 dB |
+| | rail | oil | cart | with the first voice | final film, your voice |
+|---|---|---|---|---|---|
+| Length | 65.2 s | 64.6 s | 66.9 s | 63.5 s | 62.1 s |
+| Shots, cuts a minute | 8, 6.4 | 20, 17.6 | 9, 7.2 | 16, 14.2 | 19, 17.4 |
+| First cut | 3.73 s | 1.3 s | 2.07 s | 2.3 s | 2.47 s |
+| Brightness | 0.438 | 0.395 | 0.441 | 0.424 | 0.426 |
+| Black floor, white | 0.139, 0.788 | 0.084, 0.931 | 0.157, 0.815 | 0.104, 0.886 | 0.106, 0.885 |
+| Saturation | 0.465 | 0.585 | 0.388 | 0.597 | 0.597 |
+| Captions | 1 word, 0.25 s, 70.5% down | same | same | 1 word, 0.25 s, 70.4% down | 1 word, 0.25 s, 70.4% down |
+| Caption height | 4.38% | 4.37% | 4.27% | 4.58% | 4.68% |
+| Words a minute | 201 | 229 | 215 | 218 | 222 |
+| Talking | 99.7% | 99.8% | 98.1% | 98.2% | 98.6% |
+| Pauses over 0.25 s, a minute | 0 | 0.9 | 4.5 | 4.7 | 5.8 |
+| Loudness, range, peak | -14.1, 3.2, -2.2 | -14.0, 2.4, -2.1 | -14.1, 2.9, -2.0 | -14.0, 2.3, -3.1 | -13.9, 2.8, -1.9 |
+| Music under the voice, present | -20.0 dB, 96% | -21.8 dB, 91% | -16.8 dB, 94% | -20.5 dB, 92% | -21.2 dB, 86% |
+| Effects a minute, against the voice | 17.5, -6 dB | 20.4, -11 dB | 47.5, -4 dB | 20.8, -4.3 dB | 15.5, -7 dB |
 
-A hair outside their range: saturation, caption height, loudness range and pauses. No black, frozen or silent stretch.
+The last column is the film with your voiceover: 1864 frames, 38 minutes. A little outside their range: saturation, caption
+height, pauses, how often the music is heard, and the effects a minute, since they now dip under soft words. No black, frozen
+or silent stretch.
 
 ## Late fixes, on the finished picture
 
@@ -93,6 +95,19 @@ A hair outside their range: saturation, caption height, loudness range and pause
 - **Checked**: all 227 words heard in the finished files, music and effects included. Every redrawn frame compared with the
   one it replaced: nothing outside the caption moved.
 
+## Your voiceover (08:56 to 09:54)
+
+- **In**: an ElevenLabs read of the same 227 words, 70.8 s. It talks 85% of the time, with 25 pauses a minute and 18 breaths.
+- **Pauses**: `retime.py` rewritten to work from the sound of any voice. For every pause it finds where the last word really
+  ends and the next really begins, and takes out the silence and the breath between. It tells a breath from a soft f, th or h by
+  the dip that follows a breath. 34 cuts, 8.9 s out, no word touched: all 227 still heard.
+- **Word times**: the speech model put some words up to 0.4 s off around pauses. "Because" was 0.26 s early, which would have
+  moved the film's first cut. Corrected from the sound, then checked against a second timing: 90% of words within 0.06 s.
+- **Voice**: its tone is untouched, apart from rumble below 60 Hz. A light 2:1 levelling, and the two quietest lines up 2 dB.
+- **Effects**: they had been levelled against the voice before that levelling, so they came out 5.6 dB too loud. Fixed, and they now
+  dip for a moment under 16 softly spoken words. The s of "mayor's", the punchline, stands 30 dB clear.
+- **Picture**: nothing restaged. Every shot, caption and effect follows the words, and the film is 1.4 s shorter.
+
 ## Tried and kept out
 
 - **AP-BWE**, a model that rebuilds missing high frequencies: it added almost nothing to this voice.
@@ -103,21 +118,18 @@ A hair outside their range: saturation, caption height, loudness range and pause
 
 | Look | Motion | Edit pace | Captions | Sound | Story |
 |---|---|---|---|---|---|
-| 7.5 | 8.5 | 9 | 9 | 7.5 | 8.5 |
+| 7.5 | 8.5 | 9 | 9 | 8 | 8.5 |
 
 - **Look**: side by side it belongs with them, but their sets carry finer texture (grass, gravel, rigging). The first thing to
   improve with more time.
-- **Sound**: every number is in their range or next to it. Nobody has listened to it, and the voice is synthetic.
+- **Sound**: up half a point for your narrator. Every number is in their range or next to it, but Claude can't hear it.
 
 ## For you to judge
 
 Claude measured the sound; it did not hear it. In this order:
 
-1. **The narrator's tone**: decided on 22 December 2026, the original voice stays. It is what `sound.json` makes and what the
-   finished film has. The brighter one can still be made with `--sound=sound_alt.json`.
-2. **The voice itself.** It is synthetic. Your own recording or an ElevenLabs voice can replace it: about 1,200 characters
-   for one take. The shots follow the word times, so the film re-times itself, but it needs a new render.
-3. **The music**: tense strings and plucked bass, about 20 dB under the voice. Two other takes exist.
-4. **The effects**: 51 of them, from public-domain clips and synthesis. Loudest moments: the mountain hitting the wall
+1. **The trimmed pauses.** Every breath is gone and the narrator hardly stops, as in the references. If a spot feels rushed,
+   `STOP`, `COMMA` and `BEAT` at the top of the cut list in `retime.py` set how long the pauses stay. It needs a new render.
+2. **The music**: tense strings and plucked bass, about 20 dB under the voice. Two other takes exist.
+3. **The effects**: 51 of them, from public-domain clips and synthesis. Loudest moments: the mountain hitting the wall
    and the last word.
-5. **The pace**: only silence was cut, but it is relentless, as theirs is.

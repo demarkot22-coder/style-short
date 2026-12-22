@@ -1,6 +1,6 @@
 node_modules/
 out/
 teardown/
-# rebuilt by scripts/sound.sh
-public/lava/voice*.wav
+# the voiceover stays out of the repo; the rest is rebuilt by scripts/sound.sh
+public/lava/voice*
 public/lava/music.mp3

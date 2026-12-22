@@ -7,8 +7,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import esbuild from 'esbuild';
-const require = createRequire('/opt/node-tools/node_modules/');
-const { chromium } = require('playwright');
+// Playwright from this project (npm i -D playwright && npx playwright install chromium), or the one a cloud container has
+const { chromium } = (() => {
+  for (const at of [import.meta.url, '/opt/node-tools/node_modules/']) {
+    try {
+      return createRequire(at)('playwright');
+    } catch {}
+  }
+  console.error('This needs Playwright: npm i -D playwright, then npx playwright install chromium');
+  process.exit(1);
+})();
 
 const args = process.argv.slice(2);
 const opt = (n, d) => (args.includes(n) ? args[args.indexOf(n) + 1] : d);

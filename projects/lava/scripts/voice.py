@@ -34,7 +34,7 @@ res, hdr = eleven(f'/v1/text-to-speech/{V["voice_id"]}/with-timestamps?output_fo
 mp3 = f.out / 'voice_raw.mp3'
 mp3.write_bytes(base64.b64decode(res['audio_base64']))
 ff(['-i', str(mp3), '-ac', '1', '-ar', '44100', str(f.voice)])
-for old in (f.pub / 'voice_orig.wav', f.src / 'words_orig.json'):  # a new take: tighten.py starts again from it
+for old in (f.pub / 'voice_orig.wav', f.src / 'words_orig.json'):  # a new take starts from scratch
     old.unlink(missing_ok=True)
 
 al = res['alignment']
