@@ -113,10 +113,8 @@ A hair outside their range: saturation, caption height, loudness range and pause
 
 Claude measured the sound; it did not hear it. In this order:
 
-1. **The narrator's tone.** It measures darker than theirs: s-sounds sit about 18 dB under the vowels, and the vowels have
-   almost nothing above 4.5 kHz. A listening model still calls it a clear studio voice (0.89 out of 1, muffled 0.01). The
-   film keeps it almost as generated, with a lift of at most 3 dB. The same film with a brighter voice is ready beside
-   it (clear 0.94, harsh 0.02), made from the voice's own harmonics. Play both and keep the one you like. No cost.
+1. **The narrator's tone**: decided on 22 December 2026, the original voice stays. It is what `sound.json` makes and what the
+   finished film has. The brighter one can still be made with `--sound=sound_alt.json`.
 2. **The voice itself.** It is synthetic. Your own recording or an ElevenLabs voice can replace it: about 1,200 characters
    for one take. The shots follow the word times, so the film re-times itself, but it needs a new render.
 3. **The music**: tense strings and plucked bass, about 20 dB under the voice. Two other takes exist.
